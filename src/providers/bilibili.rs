@@ -469,9 +469,19 @@ fn parse_track_id(id: &str) -> Result<VideoRef, String> {
 
 fn video_ref(text: &str) -> Option<VideoRef> {
     let text = text.trim();
-    if text.is_empty() || text.split_whitespace().count() > 1 {
+    if text.is_empty() {
         return None;
     }
+    // A link never contains whitespace, so a sentence that carries one is
+    // searched token by token before it is given up on.
+    let tokens: Vec<&str> = text.split_whitespace().collect();
+    if tokens.len() > 1 {
+        return tokens.into_iter().find_map(single_video_ref);
+    }
+    single_video_ref(text)
+}
+
+fn single_video_ref(text: &str) -> Option<VideoRef> {
     let page = query_param(text, "p")
         .and_then(|value| value.parse::<u32>().ok())
         .filter(|page| *page > 0);
@@ -578,6 +588,14 @@ mod tests {
         };
         assert_eq!(track_id(&video), "BV1jM8i6BEWL:p2");
         let reference = parse_track_id(&track_id(&video)).expect("ref");
+        assert_eq!(reference.id, "BV1jM8i6BEWL");
+        assert_eq!(reference.page, Some(2));
+    }
+
+    #[test]
+    fn finds_a_link_inside_a_sentence() {
+        let reference = video_ref("look https://www.bilibili.com/video/BV1jM8i6BEWL/?p=2 here")
+            .expect("ref");
         assert_eq!(reference.id, "BV1jM8i6BEWL");
         assert_eq!(reference.page, Some(2));
     }

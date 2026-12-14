@@ -1879,8 +1879,8 @@ impl Caps {
         let id = self.search_generation;
         let text = self.query.read(cx).value().to_string();
         let tx = self.tx.to_owned();
-        // A Bilibili video link or a bare BV id is the one song it names; it is
-        // queued without a second step.
+        // A Bilibili video link or a bare BV id names its own audio, so it is
+        // read and queued without a second step.
         if crate::providers::bilibili::is_video_link(&text) {
             self.status = self
                 .tr("Reading the Bilibili link…", "正在解析哔哩哔哩链接…")
