@@ -22,7 +22,7 @@
 **CAPS** means **Catch All Possible Sources**, and also **capsule**. System stats while idle; lyrics, artwork, and spectrum while playing. Hover to expand.
 
 <p align="center">
-  <a href="https://github.com/ref42/CAPS/releases/latest"><strong>Download for Windows</strong></a> ·
+  <a href="https://github.com/kurveno/CAPS/releases/latest"><strong>Download for Windows</strong></a> ·
   <a href="docs/music-playback.md">Music and search guide</a> ·
   <a href="docs/bilibili-live-danmu.md">Live chat guide</a>
 </p>
@@ -65,7 +65,7 @@ Adjust size, opacity, and Latin/Chinese fonts. Connect a Bilibili room to show c
 
 ## Get started
 
-1. Download and run the Windows executable from [Releases](https://github.com/ref42/CAPS/releases/latest).
+1. Download and run the Windows executable from [Releases](https://github.com/kurveno/CAPS/releases/latest).
 2. Hover to expand → search or load local music → add to the queue → select a track to play.
 3. **Shift + left-drag** to reposition; move away to collapse; **right-click the capsule** to quit.
 
@@ -81,7 +81,7 @@ cargo +nightly run --locked
 cargo +nightly build --release --locked
 ```
 
-[Issues](https://github.com/ref42/CAPS/issues) are welcome; please discuss larger changes first. Thanks to the maintainers of GPUI Kit, Rodio, CPAL, RustFFT, and all open-source dependencies.
+[Issues](https://github.com/kurveno/CAPS/issues) are welcome; please discuss larger changes first. Thanks to the maintainers of GPUI Kit, Rodio, CPAL, RustFFT, and all open-source dependencies.
 
 </details>
 

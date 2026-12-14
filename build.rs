@@ -11,10 +11,10 @@ fn main() {
     let mut resource = winresource::WindowsResource::new();
     resource
         .set_icon(&icon_path.to_string_lossy())
-        .set("CompanyName", "ref42")
+        .set("CompanyName", "kurveno")
         .set("FileDescription", "CAPS")
         .set("InternalName", "caps.exe")
-        .set("LegalCopyright", "ref42")
+        .set("LegalCopyright", "kurveno")
         .set("OriginalFilename", "caps.exe")
         .set("ProductName", "CAPS");
     resource

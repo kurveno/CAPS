@@ -22,7 +22,7 @@
 **CAPS** = **Catch All Possible Sources**，也是一颗桌面上的 capsule。空闲看系统状态，播放时看歌词、封面和频谱；鼠标悬停即可展开。
 
 <p align="center">
-  <a href="https://github.com/ref42/CAPS/releases/latest"><strong>下载 Windows 版</strong></a> ·
+  <a href="https://github.com/kurveno/CAPS/releases/latest"><strong>下载 Windows 版</strong></a> ·
   <a href="docs/music-playback.md">音乐与搜索说明</a> ·
   <a href="docs/bilibili-live-danmu.md">直播互动说明</a>
 </p>
@@ -65,7 +65,7 @@
 
 ## 上手只需几步
 
-1. 从 [Releases](https://github.com/ref42/CAPS/releases/latest) 下载 Windows 可执行文件并运行。
+1. 从 [Releases](https://github.com/kurveno/CAPS/releases/latest) 下载 Windows 可执行文件并运行。
 2. 悬停展开 → 搜索或加载本地音乐 → 加入队列 → 点击播放。
 3. **Shift + 左键拖动**调整位置；移开鼠标收起；**右键胶囊**退出。
 
@@ -81,7 +81,7 @@ cargo +nightly run --locked
 cargo +nightly build --release --locked
 ```
 
-欢迎提交 [Issue](https://github.com/ref42/CAPS/issues)；较大的改动请先讨论。感谢 GPUI Kit、Rodio、CPAL、RustFFT 及所有开源依赖的维护者。
+欢迎提交 [Issue](https://github.com/kurveno/CAPS/issues)；较大的改动请先讨论。感谢 GPUI Kit、Rodio、CPAL、RustFFT 及所有开源依赖的维护者。
 
 </details>
 
