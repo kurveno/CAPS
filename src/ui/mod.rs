@@ -2214,8 +2214,8 @@ impl Caps {
                 )
             } else {
                 self.tr(
-                    "Search results appear here. Pick one to add it to the queue.",
-                    "搜索结果会显示在这里，选中即可加入队列。",
+                    "Search results appear here. Pick one to add it to the queue, or paste a Bilibili video link.",
+                    "搜索结果会显示在这里，选中即可加入队列；也可以直接粘贴哔哩哔哩视频链接。",
                 )
             };
             return column()

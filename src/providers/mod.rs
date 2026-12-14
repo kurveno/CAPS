@@ -1,4 +1,5 @@
 //! Remote music catalogues and streaming transport.
+pub(crate) mod bilibili;
 pub(crate) mod kugou;
 pub(crate) mod qishui;
 pub(crate) mod qqmusic;

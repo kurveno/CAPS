@@ -8,6 +8,7 @@ pub const SOURCE_QQMUSIC: &str = "qqmusic";
 pub const SOURCE_KUGOU: &str = "kugou";
 pub const SOURCE_LOCAL: &str = "local";
 pub const SOURCE_QISHUI: &str = "qishui";
+pub const SOURCE_BILIBILI: &str = "bilibili";
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Track {

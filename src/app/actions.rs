@@ -2,8 +2,8 @@
 use crate::music::lyrics::LyricLine;
 use crate::music::track::*;
 use crate::{
-    app::storage, music::local_music, providers::kugou, providers::qishui, providers::qqmusic,
-    providers::shitease,
+    app::storage, music::local_music, providers::bilibili, providers::kugou,
+    providers::qishui, providers::qqmusic, providers::shitease,
 };
 use std::{collections::HashSet, sync::Arc};
 
@@ -19,6 +19,10 @@ impl Progress {
 }
 
 pub async fn search(text: String) -> Result<Vec<Track>, String> {
+    // A pasted video link is not a search phrase: it names the video's audio.
+    if bilibili::is_video_link(&text) {
+        return bilibili::tracks_from_link(text).await;
+    }
     let query = crate::music::search_query::SearchQuery::parse(&text)?;
     let text = query.text.clone();
     let (a, b, c, d) = tokio::join!(
@@ -46,6 +50,11 @@ pub async fn search(text: String) -> Result<Vec<Track>, String> {
         query.rank(&mut tracks);
         Ok(tracks)
     }
+}
+
+/// A pasted Bilibili link, resolved into the tracks it names.
+pub async fn import_link(text: String) -> Result<Vec<Track>, String> {
+    bilibili::tracks_from_link(text).await
 }
 
 pub async fn random(count: u32) -> Result<Vec<Track>, String> {
@@ -144,6 +153,10 @@ pub async fn load_track_audio(
         .map_err(|e| e.to_string())?;
     status.set(format!("Resolving audio: {}…", track.name));
     let remote = match track.source.as_str() {
+        SOURCE_BILIBILI => RemoteMedia {
+            client: bilibili::media_client()?,
+            urls: bilibili::audio_urls(&track.id).await?,
+        },
         SOURCE_QISHUI => qishui::resolve_audio(&track.id).await?,
         SOURCE_QQMUSIC => RemoteMedia {
             client: media_client("https://y.qq.com/")?,
@@ -209,6 +222,14 @@ pub async fn load_track_lyrics(track: &Track) -> Vec<LyricLine> {
         {
             return crate::music::lyrics::parse_lrc(&text);
         }
+        return crate::music::lyric_finder::find(&track.name, &track.artist, track.duration)
+            .await
+            .map(|text| crate::music::lyrics::parse_lrc(&text))
+            .unwrap_or_default();
+    }
+    if track.source == SOURCE_BILIBILI {
+        // Bilibili videos carry no lyrics of their own; the shared lyric index
+        // is the only place a matching LRC could come from.
         return crate::music::lyric_finder::find(&track.name, &track.artist, track.duration)
             .await
             .map(|text| crate::music::lyrics::parse_lrc(&text))

@@ -34,6 +34,8 @@ pub enum Source {
 pub enum Message {
     Status(u64, String),
     Search(u64, Result<Vec<Track>, String>),
+    /// A pasted Bilibili link resolved into the tracks it names.
+    Link(u64, Result<Vec<Track>, String>),
     Queue(Result<Vec<Track>, String>, bool),
     Folder(Option<String>),
     QueueImported(Option<Result<Vec<Track>, String>>),
@@ -1438,6 +1440,32 @@ impl Caps {
                     self.results.clear();
                 }
             },
+            // A pasted link names its own audio, so it goes straight into the
+            // queue instead of waiting for a second click on a result row.
+            Message::Link(id, result) if id == self.search_generation => match result {
+                Ok(tracks) => {
+                    let count = tracks.len();
+                    let first = tracks.first().map(|track| track.name.clone());
+                    self.results = tracks.clone();
+                    actions::append_unique_tracks(&mut self.queue, tracks);
+                    self.queue_scroll.scroll_to_bottom();
+                    self.status = match (count, first) {
+                        (1, Some(name)) => self.say(
+                            format!("Added {name} from Bilibili."),
+                            format!("已添加《{name}》（哔哩哔哩）。"),
+                        ),
+                        _ => self.say(
+                            format!("Added {count} tracks from Bilibili."),
+                            format!("已添加 {count} 首哔哩哔哩音频。"),
+                        ),
+                    };
+                    self.persist();
+                }
+                Err(err) => {
+                    self.status = err;
+                    self.results.clear();
+                }
+            },
             Message::Queue(result, replace) => match result {
                 Ok(tracks) => {
                     if replace {
@@ -1851,6 +1879,17 @@ impl Caps {
         let id = self.search_generation;
         let text = self.query.read(cx).value().to_string();
         let tx = self.tx.to_owned();
+        // A Bilibili video link or a bare BV id is the one song it names; it is
+        // queued without a second step.
+        if crate::providers::bilibili::is_video_link(&text) {
+            self.status = self
+                .tr("Reading the Bilibili link…", "正在解析哔哩哔哩链接…")
+                .into();
+            tokio::spawn(async move {
+                let _ = tx.send(Message::Link(id, actions::import_link(text).await));
+            });
+            return;
+        }
         self.status = self.tr("Searching online…", "正在搜索…").into();
         tokio::spawn(async move {
             let _ = tx.send(Message::Search(id, actions::search(text).await));
