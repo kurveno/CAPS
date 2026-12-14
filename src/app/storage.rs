@@ -194,15 +194,117 @@ fn persisted_state(
     }
 }
 
-#[allow(dead_code)]
-pub fn clean_song_cache() -> Result<(), String> {
-    let Some(path) = song_cache_path() else {
-        return Err("Song cache path is not available.".to_string());
+/// Files CAPS can rebuild at any time: streamed audio and the thumbnails it
+/// extracted from local album art. Chat archives and settings are user data and
+/// are deliberately not part of this.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CacheUsage {
+    pub bytes: u64,
+    pub files: u64,
+}
+
+/// What a clear removed, and how many files it had to leave behind because
+/// they were open.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CacheCleared {
+    pub cleared: CacheUsage,
+    pub skipped: u64,
+}
+
+fn cache_dirs() -> Vec<PathBuf> {
+    let Some(cover) = cover_cache_path() else {
+        return Vec::new();
     };
-    if !path.exists() {
-        return Ok(());
+    match song_cache_path() {
+        Some(songs) => vec![songs, cover],
+        None => vec![cover],
     }
-    fs::remove_dir_all(path).map_err(|err| format!("Song cache cleanup failed: {err}"))
+}
+
+pub fn cache_usage() -> CacheUsage {
+    usage_of(&cache_dirs())
+}
+
+fn usage_of(dirs: &[PathBuf]) -> CacheUsage {
+    let mut usage = CacheUsage::default();
+    for dir in dirs {
+        add_dir_usage(dir, &mut usage);
+    }
+    usage
+}
+
+fn add_dir_usage(dir: &std::path::Path, usage: &mut CacheUsage) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Ok(metadata) = entry.metadata() else {
+            continue;
+        };
+        if metadata.is_dir() {
+            add_dir_usage(&path, usage);
+        } else {
+            usage.bytes += metadata.len();
+            usage.files += 1;
+        }
+    }
+}
+
+/// Deletes every cached file except `keep`, which is the audio still in use by
+/// the track that is playing: deleting it would cut that track off mid-play.
+///
+/// Files another process or the media downloader still holds open are skipped
+/// rather than failing the whole clear.
+pub fn clear_cache(keep: Option<&std::path::Path>) -> Result<CacheCleared, String> {
+    let dirs = cache_dirs();
+    if dirs.is_empty() {
+        return Err("Cache path is not available.".to_string());
+    }
+    Ok(clear_dirs(&dirs, keep))
+}
+
+fn clear_dirs(dirs: &[PathBuf], keep: Option<&std::path::Path>) -> CacheCleared {
+    let mut result = CacheCleared::default();
+    for dir in dirs {
+        clear_dir(dir, keep, &mut result);
+    }
+    result
+}
+
+fn clear_dir(dir: &std::path::Path, keep: Option<&std::path::Path>, result: &mut CacheCleared) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if keep.is_some_and(|keep| keep == path) {
+            result.skipped += 1;
+            continue;
+        }
+        let Ok(metadata) = entry.metadata() else {
+            continue;
+        };
+        if metadata.is_dir() {
+            let mut inner = CacheCleared::default();
+            clear_dir(&path, keep, &mut inner);
+            result.cleared.bytes += inner.cleared.bytes;
+            result.cleared.files += inner.cleared.files;
+            result.skipped += inner.skipped;
+            // An emptied directory is tidier than one left with nothing in it.
+            let _ = fs::remove_dir(&path);
+            continue;
+        }
+        match fs::remove_file(&path) {
+            Ok(()) => {
+                result.cleared.bytes += metadata.len();
+                result.cleared.files += 1;
+            }
+            // The file is not ours to remove right now; it can be cleared next
+            // time instead of failing the whole operation.
+            Err(_) => result.skipped += 1,
+        }
+    }
 }
 
 pub fn song_cache_file(source: &str, id: &str) -> Option<PathBuf> {
@@ -296,5 +398,69 @@ mod tests {
         assert_eq!(restored.danmu_room, settings.danmu_room);
         assert_eq!(restored.danmu_proxy, settings.danmu_proxy);
         assert!(!restored.danmu_requests);
+    }
+
+    /// A directory of this test only, removed when the test ends.
+    struct Scratch(PathBuf);
+
+    impl Scratch {
+        fn new(name: &str) -> Self {
+            let dir = std::env::temp_dir().join(format!(
+                "caps-cache-test-{name}-{}",
+                std::process::id()
+            ));
+            let _ = fs::remove_dir_all(&dir);
+            fs::create_dir_all(&dir).unwrap();
+            Self(dir)
+        }
+
+        fn file(&self, name: &str, bytes: usize) -> PathBuf {
+            let path = self.0.join(name);
+            fs::write(&path, vec![0u8; bytes]).unwrap();
+            path
+        }
+    }
+
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn cache_size_counts_every_cached_file() {
+        let audio = Scratch::new("size-audio");
+        let covers = Scratch::new("size-covers");
+        audio.file("one.audio", 100);
+        covers.file("one.png", 40);
+        covers.file("two.png", 2);
+        let usage = usage_of(&[audio.0.clone(), covers.0.clone()]);
+        assert_eq!(usage, CacheUsage { bytes: 142, files: 3 });
+        // A directory that does not exist is not an error: it just adds nothing.
+        let missing = usage_of(&[audio.0.join("absent")]);
+        assert_eq!(missing, CacheUsage::default());
+    }
+
+    #[test]
+    fn clearing_removes_cache_files_but_keeps_the_playing_audio() {
+        let audio = Scratch::new("clear-audio");
+        let covers = Scratch::new("clear-covers");
+        let playing = audio.file("playing.audio", 10);
+        audio.file("old.audio", 20);
+        covers.file("cover.png", 5);
+        let cleared = clear_dirs(&[audio.0.clone(), covers.0.clone()], Some(&playing));
+        assert_eq!(cleared.cleared, CacheUsage { bytes: 25, files: 2 });
+        assert_eq!(cleared.skipped, 1);
+        assert!(playing.is_file(), "the playing track keeps its cache");
+        assert!(!audio.0.join("old.audio").exists());
+        assert!(!covers.0.join("cover.png").exists());
+    }
+
+    #[test]
+    fn a_second_clear_finds_nothing_left() {
+        let audio = Scratch::new("clear-twice");
+        audio.file("one.audio", 8);
+        assert_eq!(clear_dirs(&[audio.0.clone()], None).cleared.files, 1);
+        assert_eq!(clear_dirs(&[audio.0.clone()], None).cleared.files, 0);
     }
 }

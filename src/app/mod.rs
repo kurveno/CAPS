@@ -49,6 +49,9 @@ pub enum Message {
     Update(Result<updater::UpdateStatus, String>),
     UpdateProgress(u64, Option<u64>),
     Installed(Result<(), String>),
+    /// Size of the re-creatable files on disk (streamed audio, cover thumbs).
+    CacheUsage(storage::CacheUsage),
+    CacheCleared(Result<storage::CacheCleared, String>),
 }
 
 #[derive(Default)]
@@ -409,6 +412,10 @@ pub struct Caps {
     pub update_busy: bool,
     pub update_status: String,
     pub update_progress: Option<f32>,
+    /// What the caches take up right now, and the result of the last clear.
+    pub cache_usage: storage::CacheUsage,
+    pub cache_busy: bool,
+    pub cache_status: String,
     pub list_scroll: UniformListScrollHandle,
     /// The queue's own handle. Appending a batch of random tracks has to be
     /// visible where it happened — at the end of the list — and the results
@@ -535,6 +542,12 @@ impl Caps {
         });
         let (tx, rx) = mpsc::channel();
         start_stats(tx.to_owned());
+        // Measuring walks the cache directories, so it is not done on the UI
+        // thread; the settings row arrives with its size.
+        let cache_tx = tx.to_owned();
+        tokio::task::spawn_blocking(move || {
+            let _ = cache_tx.send(Message::CacheUsage(storage::cache_usage()));
+        });
         let player = Arc::new(AudioPlayer::spawn());
         player.send(AudioCommand::SetVolume(saved.settings.volume as f32 / 100.));
         let mut subscriptions = Vec::new();
@@ -769,6 +782,9 @@ impl Caps {
             update_busy: false,
             update_status: format!("CAPS {}", updater::current_version()),
             update_progress: None,
+            cache_usage: storage::CacheUsage::default(),
+            cache_busy: false,
+            cache_status: String::new(),
             list_scroll: UniformListScrollHandle::new(),
             queue_scroll: UniformListScrollHandle::new(),
             export_selection: None,
@@ -1587,8 +1603,74 @@ impl Caps {
                     Err(err) => self.update_status = err,
                 }
             }
+            Message::CacheUsage(usage) => self.cache_usage = usage,
+            Message::CacheCleared(result) => {
+                self.cache_busy = false;
+                match result {
+                    Ok(cleared) => {
+                        self.cache_usage.bytes = self
+                            .cache_usage
+                            .bytes
+                            .saturating_sub(cleared.cleared.bytes);
+                        self.cache_usage.files = self
+                            .cache_usage
+                            .files
+                            .saturating_sub(cleared.cleared.files);
+                        let freed = crate::ui::formatting::format_bytes(cleared.cleared.bytes);
+                        let files = cleared.cleared.files;
+                        self.cache_status = if files == 0 {
+                            self.say("Nothing to clear.".into(), "没有可清理的缓存。".into())
+                        } else {
+                            self.say(
+                                format!("Freed {freed} ({files} files)."),
+                                format!("已释放 {freed}（{files} 个文件）。"),
+                            )
+                        };
+                        if cleared.skipped > 0 {
+                            self.cache_status = self.say(
+                                format!(
+                                    "{} {} still in use.",
+                                    self.cache_status,
+                                    cleared.skipped
+                                ),
+                                format!("{} 有 {} 个文件正在使用。", self.cache_status, cleared.skipped),
+                            );
+                        }
+                    }
+                    Err(err) => self.cache_status = err,
+                }
+            }
             _ => {}
         }
+    }
+
+    /// Re-read the cache size; called when the settings tab is opened, where the
+    /// figure is about to be looked at.
+    pub fn refresh_cache_usage(&mut self, _cx: &mut Context<Self>) {
+        let tx = self.tx.to_owned();
+        tokio::task::spawn_blocking(move || {
+            let _ = tx.send(Message::CacheUsage(storage::cache_usage()));
+        });
+    }
+
+    /// Delete the streamed audio and cover thumbnails. The track that is
+    /// playing keeps its file: deleting it would stop the current song.
+    pub fn clear_cache(&mut self, cx: &mut Context<Self>) {
+        if self.cache_busy {
+            return;
+        }
+        self.cache_busy = true;
+        self.cache_status = self.tr("Clearing…", "正在清理…").into();
+        let keep = self.current_track.as_ref().and_then(|track| {
+            (track.source != crate::music::track::SOURCE_LOCAL)
+                .then(|| storage::song_cache_file(&track.source, &track.id))
+                .flatten()
+        });
+        let tx = self.tx.to_owned();
+        tokio::task::spawn_blocking(move || {
+            let _ = tx.send(Message::CacheCleared(storage::clear_cache(keep.as_deref())));
+        });
+        cx.notify();
     }
 
     pub fn set_danmu_enabled(&mut self, enabled: bool, cx: &mut Context<Self>) {

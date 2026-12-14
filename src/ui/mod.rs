@@ -1139,6 +1139,11 @@ impl Render for Caps {
                         .h_full()
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.settings.active_tab = id.into();
+                            if id == "settings" {
+                                // The row is about to be read; measure it now
+                                // rather than keeping a stale figure.
+                                this.refresh_cache_usage(cx);
+                            }
                             window.blur(cx);
                             this.input_focused = false;
                             this.list_scroll
@@ -3106,6 +3111,51 @@ impl Caps {
                             .w(relative(progress.clamp(0., 1.)))
                             .bg(rgb(accent())),
                     ),
+            );
+        }
+        // Streamed audio and extracted cover thumbnails are the only files
+        // CAPS writes that can grow without bound; both are rebuilt on demand,
+        // so the user is the one who decides when the disk space comes back.
+        let cached = crate::ui::formatting::format_bytes(self.cache_usage.bytes);
+        let cache_size = self.say(
+            format!("{cached} in {} files", self.cache_usage.files),
+            format!("{cached}，共 {} 个文件", self.cache_usage.files),
+        );
+        panel = panel.child(Self::setting_row(
+            self.tr("Storage", "存储"),
+            s,
+            row()
+                .flex_1()
+                .min_w_0()
+                .gap(px(8. * s))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .text_size(px(type_size(LABEL, s)))
+                        .text_color(rgb(text_tertiary()))
+                        .text_ellipsis()
+                        .child(cache_size),
+                )
+                .child(
+                    button(
+                        "clear-cache",
+                        self.tr("Clear cache", "清理缓存"),
+                        false,
+                        s,
+                    )
+                    .opacity(if self.cache_busy { 0.4 } else { 1. })
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.clear_cache(cx);
+                    })),
+                ),
+        ));
+        if !self.cache_status.is_empty() {
+            panel = panel.child(
+                div()
+                    .text_size(px(type_size(LABEL, s)))
+                    .text_color(rgb(text_tertiary()))
+                    .child(self.cache_status.clone()),
             );
         }
         // The two gestures that are not discoverable from the capsule itself.
