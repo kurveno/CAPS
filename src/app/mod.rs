@@ -11,13 +11,11 @@ use crate::{
     ui::HoverLine,
     ui::motion::Motion,
 };
-use gpui_kit::{
-    component::{
-        Root,
-        input::{InputEvent, InputState},
-        slider::{SliderEvent, SliderState},
-    },
-    *,
+use gpui::*;
+use gpui_component::{
+    Root,
+    input::{InputEvent, InputState},
+    slider::{SliderEvent, SliderState},
 };
 use std::{
     collections::{HashMap, HashSet},
@@ -674,7 +672,7 @@ impl Caps {
         // them, which is the substitution accessibility.md asks for.
         let (forward, reverse) = if reduce_motion { (0, 0) } else { (260, 150) };
         let system_font = cx
-            .global::<gpui_kit::component::Theme>()
+            .global::<gpui_component::Theme>()
             .font_family
             .to_owned();
         // The picker lists what this machine can actually draw, so a family the
@@ -919,7 +917,7 @@ impl Caps {
         self.query.update(cx, |input, cx| {
             input.set_placeholder(language.search_placeholder(), window, cx);
         });
-        gpui_kit::component::set_locale(code);
+        gpui_component::set_locale(code);
         self.status = language.welcome().into();
         self.update_status = format!("CAPS {}", updater::current_version());
         self.persist();

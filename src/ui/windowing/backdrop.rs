@@ -11,7 +11,7 @@
 //! screen point by point with `GetPixel` stalls the frame it runs on — which is
 //! felt as a stutter every time the panel opens or folds — because each of those
 //! calls synchronises with the compositor.
-use gpui_kit::Window;
+use gpui::Window;
 use std::ffi::c_void;
 
 type Hwnd = *mut c_void;

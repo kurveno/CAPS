@@ -1,7 +1,7 @@
 //! Inline live-chat images. Network and decoding never block chat reception or UI ticks.
 use crate::live::bilibili_live::activity::Kind;
 use crate::live::bilibili_live::danmu::{Emote, image_url};
-use gpui_kit::{App, Image, ImageFormat, ImageSource};
+use gpui::{App, Image, ImageFormat, ImageSource};
 use std::{collections::HashMap, sync::Arc, time::Duration};
 
 #[derive(Clone, Debug, PartialEq)]

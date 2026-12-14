@@ -1,6 +1,6 @@
 //! Geometry shared by the chat window's eight resize handles. All coordinates
 //! in a drag are physical pixels, so moving/resizing does not mix DPI units.
-use gpui_kit::ResizeEdge;
+use gpui::ResizeEdge;
 
 pub const DEFAULT_SIZE: (f32, f32) = (420., 560.);
 pub const MIN_SIZE: (f32, f32) = (320., 260.);

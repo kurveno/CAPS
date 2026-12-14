@@ -15,11 +15,12 @@ use crate::{
     ui::formatting::format_rate,
     ui::windowing::*,
 };
-use gpui_kit::base::{
+use gpui::prelude::FluentBuilder;
+use gpui::*;
+use gpui_base::{
     Scrollbar, ScrollbarMode, Slider as BaseSlider, SliderIndicator, SliderThumb, SliderTrack,
 };
-use gpui_kit::component::{Sizable, Theme, ThemeMode, input::Input, slider::Slider};
-use gpui_kit::{prelude::FluentBuilder, *};
+use gpui_component::{Sizable, Theme, ThemeMode, input::Input, slider::Slider};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::time::{Duration, Instant};
@@ -2081,7 +2082,7 @@ impl Caps {
                                     rgba(0xffffff00)
                                 })
                                 .child(
-                                    gpui_kit::component::checkbox::Checkbox::new((
+                                    gpui_component::checkbox::Checkbox::new((
                                         "export-song",
                                         index,
                                     ))

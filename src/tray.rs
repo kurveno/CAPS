@@ -10,7 +10,7 @@
 
 use std::time::Duration;
 
-use gpui_kit::Window;
+use gpui::Window;
 use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver};
 
 #[cfg(target_os = "windows")]

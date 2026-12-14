@@ -1,6 +1,6 @@
 //! Native window procedure work that GPUI does not expose: click-through hit
 //! testing, cursor geometry, deferred window moves and right-click ownership.
-use gpui_kit::{App, Window};
+use gpui::{App, Window};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicBool, Ordering};

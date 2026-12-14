@@ -1,7 +1,7 @@
 //! Native QR login and explicit, single-attempt sending. Session secrets never
 //! enter settings JSON, UI strings, debug formatting, or diagnostic logs.
 use super::danmu::image_url;
-use gpui_kit::{Image, ImageFormat};
+use gpui::{Image, ImageFormat};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{

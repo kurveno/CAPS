@@ -5,7 +5,7 @@ use super::*;
 use crate::live::bilibili_live::account::{Account, SendState, State as AccountState};
 use crate::live::bilibili_live::activity::Kind;
 use crate::live::live_emotes::{Cache, ChatMessage, ImageState, Segment};
-use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_component::input::{InputEvent, InputState};
 
 mod account_ui;
 

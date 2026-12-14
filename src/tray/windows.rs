@@ -3,7 +3,7 @@
 use std::ffi::c_void;
 use std::sync::mpsc::SyncSender;
 
-use gpui_kit::Window;
+use gpui::Window;
 use tokio::sync::mpsc::UnboundedSender;
 use tray_icon::menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use tray_icon::{Icon, MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};

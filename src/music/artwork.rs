@@ -1,5 +1,5 @@
 //! Album decoding and rotation happen off the UI thread.
-use gpui_kit::{Image, ImageFormat, RenderImage};
+use gpui::{Image, ImageFormat, RenderImage};
 use image::{Frame, Rgba, RgbaImage, imageops::FilterType};
 use std::{
     sync::{Arc, LazyLock},

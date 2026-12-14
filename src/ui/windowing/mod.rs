@@ -6,7 +6,7 @@
 //! Click-through is decided by `WM_NCHITTEST` (see [`mouse`]) rather than a
 //! window region, because a region is a 1-bit mask and would cut the painted
 //! antialiased edge into visible stair steps at every capsule size.
-use gpui_kit::*;
+use gpui::*;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 pub mod chat_resize;
@@ -548,7 +548,7 @@ fn on_display(display: Bounds<Pixels>, x: f32, y: f32, size: Size<Pixels>) -> bo
 
 #[cfg(test)]
 mod tests {
-    // `use gpui_kit::*` would shadow the built-in `#[test]` attribute with the
+    // `use gpui::*` would shadow the built-in `#[test]` attribute with the
     // toolkit's own macro, so the geometry under test is imported by name.
     use super::{
         BLEED, COLLAPSED_H, EXPANDED_W, Geometry, PANEL_RADIUS, clamp_to_bounds, clamp_with_insets,

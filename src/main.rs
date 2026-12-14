@@ -8,10 +8,8 @@ mod ui;
 
 use crate::{app::storage, live::bilibili_live, music::audio_spectrum, ui::windowing};
 
-use gpui_kit::{
-    component::{Root, Theme, ThemeMode},
-    *,
-};
+use gpui::*;
+use gpui_component::{Root, Theme, ThemeMode};
 
 fn main() {
     bilibili_live::account::restore();
@@ -25,11 +23,11 @@ fn main() {
         Some((tray, commands)) => (Some(tray), Some(commands)),
         None => (None, None),
     };
-    gpui_kit::application()
-        .with_assets(assets::Assets)
+    gpui_platform::application()
+        .with_assets(gpui_kit_assets::Assets)
         .run(move |cx| {
-            gpui_kit::init(cx);
-            gpui_kit::component::set_locale(&storage::load_state().settings.language);
+            gpui_component::init(cx);
+            gpui_component::set_locale(&storage::load_state().settings.language);
             Theme::change(ThemeMode::Dark, None, cx);
             ui::input_theme(false, cx);
             // Prefer the platform's own UI face, in the order Windows itself

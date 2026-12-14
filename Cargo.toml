@@ -11,7 +11,18 @@ default = []
 bundle = []
 
 [dependencies]
-gpui-kit = "0.13.0"
+# Zed's GPUI from crates.io, with its platform backend and the component
+# layers built for it. The pins match: the components require this exact
+# engine version.
+gpui = "=0.3.0"
+gpui_platform = { version = "=0.3.0", default-features = false, features = [
+    "font-kit",
+    "wayland",
+    "runtime_shaders",
+] }
+gpui-base = "1.0.0"
+gpui-component = "1.0.0"
+gpui-kit-assets = "1.0.0"
 raw-window-handle = "0.6.2"
 tray-icon = { version = "0.28.0", default-features = false }
 serde = { version = "1.0.230", features = ["derive"] }
