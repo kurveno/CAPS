@@ -12,7 +12,7 @@
 
 <p align="center">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-2024-f74c00?logo=rust&logoColor=white">
-  <img alt="GPUI Kit" src="https://img.shields.io/badge/GPUI_Kit-Native-7df2ca">
+  <img alt="GPUI" src="https://img.shields.io/badge/GPUI-Native-7df2ca">
   <img alt="Windows" src="https://img.shields.io/badge/Windows-Desktop-0078d4?logo=windows11&logoColor=white">
   <img alt="Audio" src="https://img.shields.io/badge/Audio-Rodio%20%2B%20CPAL-ff69b4">
   <img alt="Spectrum" src="https://img.shields.io/badge/Spectrum-RustFFT-7df2ca">
@@ -81,7 +81,7 @@ cargo +nightly run --locked
 cargo +nightly build --release --locked
 ```
 
-欢迎提交 [Issue](https://github.com/kurveno/CAPS/issues)；较大的改动请先讨论。感谢 GPUI Kit、Rodio、CPAL、RustFFT 及所有开源依赖的维护者。
+欢迎提交 [Issue](https://github.com/kurveno/CAPS/issues)；较大的改动请先讨论。感谢 GPUI（Zed Industries）、GPUI Component、Rodio、CPAL、RustFFT 及所有开源依赖的维护者。
 
 </details>
 
