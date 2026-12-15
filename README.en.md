@@ -29,7 +29,7 @@
 
 ## Search, queue, play
 
-Search NetEase, QQ Music, KuGou, and Qishui together, or load local music. Online tracks play while downloading. Screenshots show the Chinese interface; English is available in Settings.
+Search NetEase, QQ Music, KuGou, and Qishui together, load local music, or paste a Bilibili video link to queue the audio of a video. Online tracks play while downloading. Screenshots show the Chinese interface; English is available in Settings.
 
 <table>
   <tr>
@@ -47,6 +47,7 @@ Search NetEase, QQ Music, KuGou, and Qishui together, or load local music. Onlin
 - Select a search result to queue it; select a queued track to play. Choose in order, repeat all, repeat one, or shuffle.
 - Adding the same song again moves its existing entry to the bottom without duplicating it or interrupting playback. A compact playing banner keeps the current song easy to find and offers a one-click jump to its row.
 - Click **Export**, then click, drag, or Shift-click to select songs; **Select all** / **Deselect all** are also available. Drag near an edge to scroll. Save as JSON; import appends new tracks and skips duplicates. Files contain metadata, not audio.
+- Paste a Bilibili video link (`https://www.bilibili.com/video/BV…`, a `b23.tv` short link, or just `BV1jM8i6BEWL` / `av170001`) to queue the audio of that video. A multi-part collection is imported part by part; add `?p=2` to import one part.
 
 ## Make it yours, bring in your live chat
 
